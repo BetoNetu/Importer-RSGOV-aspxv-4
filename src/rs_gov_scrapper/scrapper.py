@@ -2,23 +2,26 @@
 1. Vai ao site informado; 
 2. Procura por elementos específicos da na página html;
 3. Faz a busca a partir de critérios definidos (realizando as buscas em modo simples e duplo);
-4. Salva os dados em CSV.
+4. Salva os dados em CSV (ou PDF no caso do portal que apenas possui isso).
 ---
 #### Implementado
 
 - [Portal de Parcerias](https://portalfpe.sefaz.rs.gov.br/SefaConv/APL/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-ParceriaFirmada-PESQUISAR_OUT.aspx)
 - [Portal de Convênios](https://portalfpe.sefaz.rs.gov.br/SefaConv/APL/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-ConvenioFirmado-PESQUISAR_OUT.aspx)
+- [Dispenda de Eligibilidade Bonito <  2025](https://www.convenioseparcerias.rs.gov.br/dispensas-e-inexigibilidades)
+- [Portal de Chamamentos Públicos]("https://portalfpe.sefaz.rs.gov.br/sefaconv/apl/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PortalEditalConvenio-PESQUISAR_OUT.aspx")
+**TESTES PENDENDTES**
 ---
 #### To-do
 
-- [Editais de Chamamento](https://portalfpe.sefaz.rs.gov.br/sefaconv/apl/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PortalEditalConvenio-PESQUISAR_OUT.aspx)
 - [Dispenda de Eligibilidade Feio   >= 2025](https://portalfpe.sefaz.rs.gov.br/SefaConv/APL/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PORTALPUBLICACAOCONVENIO-Pesquisar_Out.aspx?chave=1) 
 - [Intenção de Recisão](https://www.convenioseparcerias.rs.gov.br/intencoes-de-rescisao-dos-termos-de-colaboracao-e-de-fomento)
 - [Manifestação de Interesse](https://portalfpe.sefaz.rs.gov.br/sefaconv/apl/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PortalMisConvenio-Pesquisar_Out.aspx)
-- [Dispenda de Eligibilidade Bonito <  2025](https://www.convenioseparcerias.rs.gov.br/dispensas-e-inexigibilidades) - Será um parto
+
 """
 import csv
 import sys
+from pathlib import Path
 from textwrap import dedent
 from time import sleep
 from typing import Any
@@ -35,28 +38,12 @@ from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
-from rs_gov_scrapper.defaults import OUTPATH, URLS, print_and_log
+from rs_gov_scrapper.defaults import OUTPATH, URLS, print_and_log, sel_errors_and_others
 
 
 class RSGovScrapper:
-    """### Scrapper:
-    1. Vai ao site informado; 
-    2. Procura por elementos específicos da na página html;
-    3. Faz a busca a partir de critérios definidos (realizando as buscas em modo simples e duplo);
-    4. Salva os dados em CSV.
-    ---
-    #### Implementado
-
-    - [Portal de Parcerias](https://portalfpe.sefaz.rs.gov.br/SefaConv/APL/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-ParceriaFirmada-PESQUISAR_OUT.aspx)
-    - [Portal de Convênios](https://portalfpe.sefaz.rs.gov.br/SefaConv/APL/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-ConvenioFirmado-PESQUISAR_OUT.aspx)
-    ---
-    #### To-do
-
-    - [Editais de Chamamento](https://portalfpe.sefaz.rs.gov.br/sefaconv/apl/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PortalEditalConvenio-PESQUISAR_OUT.aspx)
-    - [Dispenda de Eligibilidade Feio   >= 2025](https://portalfpe.sefaz.rs.gov.br/SefaConv/APL/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PORTALPUBLICACAOCONVENIO-Pesquisar_Out.aspx?chave=1) 
-    - [Intenção de Recisão](https://www.convenioseparcerias.rs.gov.br/intencoes-de-rescisao-dos-termos-de-colaboracao-e-de-fomento)
-    - [Manifestação de Interesse](https://portalfpe.sefaz.rs.gov.br/sefaconv/apl/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PortalMisConvenio-Pesquisar_Out.aspx)
-    - [Dispenda de Eligibilidade Bonito <  2025](https://www.convenioseparcerias.rs.gov.br/dispensas-e-inexigibilidades) - Será um parto
+    """
+    Clase contendo toda a lógica do scrapper
     """
     # Inicialização da classe
     def __init__(self, headless: bool = False)->None:
@@ -66,45 +53,18 @@ class RSGovScrapper:
         if headless:
             options.add_argument("-headless")
         self.driver = webdriver.Firefox(options=options)
+        """
+        Objeto do navegador
+        """
         self.wait = WebDriverWait(self.driver, 30) # TimeOut Generoso
-        self.iter = 0
-        self.sel_errors_and_others:tuple=(
-            #Selenium Exceptions
-            sel_error.DetachedShadowRootException,
-            sel_error.ElementClickInterceptedException,
-            sel_error.ElementNotInteractableException,
-            sel_error.ElementNotSelectableException,
-            sel_error.ElementNotVisibleException,
-            sel_error.ImeActivationFailedException,
-            sel_error.ImeNotAvailableException,
-            sel_error.InsecureCertificateException,
-            sel_error.InvalidArgumentException,
-            sel_error.InvalidCookieDomainException,
-            sel_error.InvalidCoordinatesException,
-            sel_error.InvalidElementStateException,
-            sel_error.InvalidSelectorException,
-            sel_error.InvalidArgumentException,
-            sel_error.JavascriptException,
-            sel_error.MoveTargetOutOfBoundsException,
-            sel_error.NoAlertPresentException,
-            sel_error.NoSuchCookieException,
-            sel_error.NoSuchElementException,
-            sel_error.NoSuchFrameException,
-            sel_error.NoSuchShadowRootException,
-            sel_error.NoSuchWindowException,
-            sel_error.ScreenshotException,
-            sel_error.SessionNotCreatedException,
-            sel_error.StaleElementReferenceException,
-            sel_error.TimeoutException,
-            sel_error.UnableToSetCookieException,
-            sel_error.UnexpectedAlertPresentException,
-            sel_error.UnknownMethodException,
-            sel_error.WebDriverException,
-            #stdlib Exceptisons
-            TypeError,
-            SyntaxError,
-            IndexError,
-        )
+        """
+        Objeto que ilustra a espera
+        """
+        self.sel_errors_and_others=sel_errors_and_others
+        """
+        Exceptions dos Selenium
+        """
+    # Critério necessário
     @staticmethod
     def orgao_populado(driver:WebDriver)->int|bool:
         """Aguarda o f_CodOrgao option ser atualizado"""
@@ -114,6 +74,7 @@ class RSGovScrapper:
         except sel_error.StaleElementReferenceException:
             return False  # se o DOM foi substituído, tenta de novo
     
+    # Esperas
     def _waiter(self, EC_name:str,locator:tuple|WebElement) -> bool:
         """Lida com as opções de espera"""
         for i in range(3):
@@ -139,7 +100,8 @@ class RSGovScrapper:
                     raise
                 sleep(0.2)
         return False
-
+    
+    # Localizadores
     def _finder(self, locator:tuple[Any,Any]|WebElement, plural:bool=False) -> WebElement | list[WebElement]:
         """Lida com a localização de elementos. Busca e retorna o objeto.
         Implementa driver.find_element() e driver.find_elements() de modo chamável"""
@@ -200,7 +162,7 @@ class RSGovScrapper:
         try:
             self.wait.until(EC.presence_of_all_elements_located((By.TAG_NAME, "tbody")))
             print() 
-            # Espera pelo corpo da tabela
+            # Espera pelo corpcampos_o da tabela
             tbody = result_table.find_element(By.TAG_NAME, "tbody")
             self.wait.until(EC.presence_of_all_elements_located((By.TAG_NAME, "tr")))  
             data_rows = tbody.find_elements(By.TAG_NAME, "tr")
@@ -253,7 +215,6 @@ class RSGovScrapper:
                     raise
         return False
         
-    
     def element_pipeline(
         self,
         EC_name:str,
@@ -265,8 +226,8 @@ class RSGovScrapper:
         """Lógica padronizada para lidar com os elementos"""
         try:
             if self._waiter(EC_name,locator):
-                elemento=self._finder(locator,finder_plural)
-                elemento=self._element_inetraction(elemento,action,select_value)
+                elemento: WebElement | list[WebElement]=self._finder(locator,finder_plural)
+                elemento: bool | Select | WebElement | list[WebElement] | None=self._element_inetraction(elemento,action,select_value)
                 return elemento
                 # O elemento de _element_interaction deve ser
                 # imediatamente retornado para evitar que saia
@@ -286,34 +247,206 @@ class RSGovScrapper:
             print_and_log("Saindo")
             sys.exit(1)
 
-#Função condicional dos elementos de cada um
-    def campos(self, data_url:str, URLS:dict[str,str]=URLS) -> tuple[str,str]:
-        """Filtra os nomes dos campos com base na URL"""
-        print_and_log("Definindo nome dos elementos com base na URL do Portal")
-        key = next((k for k, v in URLS.items() if v == data_url), None)
-        match key:
-            case "Parcerias":
-                name_ano_dropdown_1=(By.ID,"f_Ex") # esse é o que muda de nome
-            case "Convênios":
-                name_ano_dropdown_1=(By.ID,"f_CodExercicio")
+# Portal selecionado
+    @staticmethod
+    def portal_selected(key, data_url)-> None:
+        """Printa o portal selecionado"""
         print_and_log(f"Selecionado: Portal de {key}")
         print_and_log(f"Url: {data_url}")
+
+# Lógica de interação com o Portal de convênios e de parcerias
+    def exec_parc_conv(
+        self,
+        want_name:str,
+        year0:int|None,
+        year1:int,
+        data_url:str,
+        form_path:Path,
+        url_key:str,
+        form_name:str
+        )->bool|None:
+        """Lógica de execução para o portal de convênios e o portal de parcerias""" 
+        success=False
+        RSGovScrapper.portal_selected(url_key, data_url)
+        if url_key == "Parcerias":
+            name_ano_dropdown_1=(By.ID,"f_Ex")
+        elif url_key == "Convênios":
+            name_ano_dropdown_1=(By.ID,"f_CodExercicio")
         print_and_log("Primeiro dropdown campo: \"_CodExercicioConvenio\"")
         print_and_log(f"Segundo dropdown campo: \"{name_ano_dropdown_1}\"")
-        return name_ano_dropdown_1
+        
+    # Campos dropdowns dos anos
+        try:
+            if year0 is None:
+                self.element_pipeline(
+                    "presence_of_all_elements_located",
+                    (By.ID, "f_CodExercicioConvenio"), 
+                    "select_by_index",
+                    select_value=0
+                )
+            else:
+                self.element_pipeline(
+                "presence_of_element_located",
+                (By.ID, "f_CodExercicioConvenio"), 
+                "select_by_visible_text",
+                select_value=str(year0)
+                )
+        except self.sel_errors_and_others as e:
+            print_and_log(f"Error selecting the first year option: {e}")
+            return success
+        try:
+            self.element_pipeline( #Parcerias
+            "element_to_be_clickable",
+            name_ano_dropdown_1, 
+            "select_by_visible_text",
+            select_value=str(year1)
+            )
+        except self.sel_errors_and_others as e:
+            print_and_log(f"Error selecting the second year option: {e}")
+            return success
+        print_and_log(f"Primeiro dropdown: {year0 if year0 is not None else "None"}")
+        print_and_log(f"Segundo dropdown: {year1}")  
+        
+    # Lista de Órgãos
+        Orgao_field = self.element_pipeline(
+            "orgao_populado",
+            (By.ID, "f_CodOrgao"),
+            None
+        )
+        Orgao_Options = Orgao_field.find_elements(By.TAG_NAME, "option")  # ty: ignore[unresolved-attribute]
+        table_org = [{"Orgão": opcao.text.strip()} for opcao in Orgao_Options]
+        df_orgao = pd.DataFrame(table_org)
+        csv_path_orgao = form_path/f"{year0 if year0 is not None else "None"}_{year1}_OrgaoOptions.csv"
+        df_orgao.to_csv(csv_path_orgao, index=False)
+        print_and_log("Opções salvas como tabela em CSV!")
+        print_and_log("Arquivo de opções de Órgãos salvo em:")
+        print_and_log(f"{csv_path_orgao}")
+        
+    # Checa se o nome do Órgão está na lista, se não, vai embora
+        linha:pd.DataFrame = df_orgao.copy().index[df_orgao.copy()["Orgão"] == want_name]
+        if linha.empty:
+            print_and_log(f"Nome não encontrado: {want_name}")
+            return success
 
-    #parcerias = f_ex
-    #convênio = f_CodExercicio
+        try:          
+           self.element_pipeline(
+                "element_to_be_clickable",
+                (By.ID, "f_CodOrgao"),
+                "select_by_visible_text",
+                select_value=want_name
+            )
+        except self.sel_errors_and_others as e:
+            print_and_log(f"Error ao selecionar o orgão: {e}")
+            return success
 
-# Função Extratora
-    def scrapper(self, want_name:str, year0:int|None, year1:int, data_url:str) -> tuple[bool,str|None,str|None]:
+        click_success=self.click_buscar()
+
+        if click_success is not True:
+            print_and_log("Falha ao Clicar")
+            return success
+
+        print_and_log(f"Processamento de {form_name} concluído, aguardando dados")
+
+
+    def click_buscar(self)->bool: 
+        """Clicar buscar (Robusto para evitar probelemas)"""
+        success=False
+        try:
+            self.element_pipeline(
+                "element_to_be_clickable",
+                (By.ID, "btPesquisar"),
+                "click"
+            )
+        except self.sel_errors_and_others as e:
+            print_and_log(f"Error: {e}")
+            print_and_log("Clique normal falhou, tentando clique JS")
+            try:
+                click_buscar=self.element_pipeline(
+                "element_to_be_clickable",
+                (By.ID, "btPesquisar"),
+                None
+                )
+                self.driver.execute_script("arguments[0].click();", click_buscar)
+            except self.sel_errors_and_others as e:
+                print_and_log(f"JavaScript click also failed: {e}")
+                return success
+        success = True
+        return success
+
+# Salvamento
+    def saving(
+        self,
+        rows_data:list[dict[str,str|None]],
+        form_path:Path,
+        year0:int|None,
+        year1:int,
+        want_name:str
+    )->bool:
+        """Salva as rows_data em um csv"""
+        df_search = pd.DataFrame(rows_data)
+        print_and_log(f"Localizaram-se {len(df_search)} linhas com dados.")
+        print_and_log(df_search)
+        csv_path_search = form_path/f"{year0 if year0 is not None else "None"}_{year1}_{want_name.lower()}_searchresults.csv"
+        df_search.to_csv(csv_path_search, index=False,quoting=csv.QUOTE_ALL,quotechar='"')
+        
+        #End Browser session
+        self.driver.quit()
+        print_and_log("Navegador fechado.")
+        success:bool= True
+        sleep(1)
+        return success
+
+    def portal_chamamento(self, year1:int, url_key:str, data_url:str)->bool:
+        """Portal de Chamamento do RS"""
+        success:bool=False
+        #f_ExPortalEditalConvenio
+        
+        RSGovScrapper.portal_selected(url_key, data_url)
+
+        try:
+            
+            el=self.element_pipeline(
+            "presence_of_all_elements_located",
+            (By.ID,"f_ExPortalEditalConvenio"),
+            "select_by_visible_text",
+            False,
+            str(year1)
+            )
+            print_and_log(f"Para o Chamamentos de {year1}, {el} foi encontrado")
+            click_success=self.click_buscar()
+            
+            if click_success is not True:
+                print_and_log("Falha ao Clicar")
+                return success
+
+        except self.sel_errors_and_others as e:
+            print_and_log(f"Error: {e}")
+            return success
+                
+        success:bool= True
+        sleep(1)
+        return success
+
+# Função Extratora do ASP.net (form .aspx)
+    def scrapper(self, want_name:str, year0:int, year1:int, data_url:str) -> tuple[bool,str|None,str|None]:
         """Função Extratora. Controla o navegador, vai ao site, executa a busca e salva os dados em CSV"""
         # Garante que o primeiro só abre uma janela
-        if self.iter > 0:
-            print_and_log("(Re)inicializando scrapper")
-            self.__init__()
-        self.iter = min(self.iter, 1)
         success:bool=False
+        
+        # Manda ir embora e usar a função de outro lugar pois não é mais ASP.net e sim um site comum
+        # com a lógica e resultados bem diferentes
+        if data_url == "https://www.convenioseparcerias.rs.gov.br/dispensas-e-inexigibilidades":
+            print_and_log("Definindo lógica de extração a partir do portal")
+            RSGovScrapper.portal_selected("Dispensas de Licitação (Bonito)",data_url)
+            if year1 < 2020 or year1 > 2024 or year0 < 2020 or year0 > 2024:
+                print_and_log("AVISO!!!!")
+                print_and_log(f"Este portal {data_url} tem apenas dados de 2020 à 2024")
+            from rs_gov_scrapper.subscrappers.dispensas_bonito import (
+                dispensas_bonito,
+            )
+            return dispensas_bonito(False,self.driver,self.wait)
+        
+        
         # Vai ao Site
         print_and_log("Abrindo naveador para acessar o banco de dados")
         self.driver.get(data_url)
@@ -361,105 +494,36 @@ class RSGovScrapper:
                 if form_tries>=3 and form_name is None:
                     print_and_log("Formulário não encontrado após rechecagem")
                     print_and_log("Tente novamente mais tarde")
-                    self.driver.quit(); return success, None, None
+                    return success, None, None
     # Cria a pasta para os resultados
-        portal_path=OUTPATH/f"{site_name}"
-        form_path=portal_path/f"{form_name if form_name is not None else site_name}"
+        form_name:str=form_name if form_name is not None else site_name
+        portal_path: Path=OUTPATH/f"{site_name}"
+        form_path: Path=portal_path/form_name
         form_path.mkdir(parents=True, exist_ok=True)
         
         print_and_log(f"Pasta criada para o site: {form_path}")
 
 #=========================================================
-# Lógica dos grupos de portais pode se divir a partir aqui
+# Lógica portais pode se divide a partir aqui
 #=========================================================
-
-    # Define os anos para os campos
-        name_ano_dropdown_1=self.campos(data_url)
-
-    # Campos dropdowns dos anos
-        try:
-            if year0 is None:
-                self.element_pipeline(
-                    "presence_of_all_elements_located",
-                    (By.ID, "f_CodExercicioConvenio"), 
-                    "select_by_index",
-                    select_value=0
-                )
-            else:
-                self.element_pipeline(
-                "presence_of_element_located",
-                (By.ID, "f_CodExercicioConvenio"), 
-                "select_by_visible_text",
-                select_value=str(year0)
-                )
-        except self.sel_errors_and_others as e:
-            print_and_log(f"Error selecting the first year option: {e}")
-            self.driver.quit(); return success, None, None
-        try:
-            self.element_pipeline( #Parcerias
-            "element_to_be_clickable",
-            name_ano_dropdown_1, 
-            "select_by_visible_text",
-            select_value=str(year1)
-            )
-        except self.sel_errors_and_others as e:
-            print_and_log(f"Error selecting the second year option: {e}")
-            self.driver.quit(); return success, None, None
-        print_and_log(f"Primeiro dropdown: {year0 if year0 is not None else "None"}")
-        print_and_log(f"Segundo dropdown: {year1}")  
         
-    # Lista de Órgãos
-        Orgao_field = self.element_pipeline(
-            "orgao_populado",
-            (By.ID, "f_CodOrgao"),
-            None
-        )
-        Orgao_Options = Orgao_field.find_elements(By.TAG_NAME, "option")  # ty: ignore[unresolved-attribute]
-        table_org = [{"Orgão": opcao.text.strip()} for opcao in Orgao_Options]
-        df_orgao = pd.DataFrame(table_org)
-        csv_path_orgao = form_path/f"{year0 if year0 is not None else "None"}_{year1}_OrgaoOptions.csv"
-        df_orgao.to_csv(csv_path_orgao, index=False)
-        print_and_log("Opções salvas como tabela em CSV!")
-        print_and_log("Arquivo de opções de Órgãos salvo em:")
-        print_and_log(f"{csv_path_orgao}")
-        
-    # Checa se o nome do Órgão está na lista, se não, vai embora
-        linha:pd.DataFrame = df_orgao.copy().index[df_orgao.copy()["Orgão"] == want_name]
-        if linha.empty:
-            print_and_log(f"Nome não encontrado: {want_name}")
-            self.driver.quit(); return success, None, None
+        print_and_log("Definindo lógica de extração a partir do portal")
+        url_key = next((k for k, v in URLS.items() if v == data_url), None)
+        match url_key:
+            case "Parcerias":
+                interact_success=self.exec_parc_conv(want_name, year0, year1, data_url,form_path,url_key,form_name)
+            case "Convênios":
+                interact_success=self.exec_parc_conv(want_name, year0, year1, data_url,form_path,url_key,form_name)
+            case "Chamamentos":
+                interact_success=self.portal_chamamento(year1,url_key,data_url)
+            case _:
+                interact_success=False
+    # Um retorno cedo
+        if interact_success is False:
+            print_and_log("Something went wrong with the interaction")
+            print_and_log("Returning early")
+            return success, None, None
 
-        try:          
-           self.element_pipeline(
-                "element_to_be_clickable",
-                (By.ID, "f_CodOrgao"),
-                "select_by_visible_text",
-                select_value=want_name
-            )
-        except self.sel_errors_and_others as e:
-            print_and_log(f"Error ao selecionar o orgão: {e}")
-            self.driver.quit(); return success, None, None
-    
-    # Clicar buscar (Robusto para evitar probelemas)
-        try:
-            self.element_pipeline(
-                "element_to_be_clickable",
-                (By.ID, "btPesquisar"),
-                "click"
-            )
-        except self.sel_errors_and_others as e:
-            print_and_log(f"Error: {e}")
-            print_and_log("Clique normal falhou, tentando clique JS")
-            try:
-                click_buscar=self.element_pipeline(
-                "element_to_be_clickable",
-                (By.ID, "btPesquisar"),
-                None
-                )
-                self.driver.execute_script("arguments[0].click();", click_buscar)
-            except self.sel_errors_and_others as e:
-                print_and_log(f"JavaScript click also failed: {e}")
-                self.driver.quit(); return success, None ,None
     # Buscar dados na página e organizar em tabela csv        
         results_container=self.element_pipeline(
             "presence_of_all_elements_located",
@@ -467,21 +531,12 @@ class RSGovScrapper:
             None
         )
         rows_data=self.extract_pipeline(results_container)  # ty: ignore[invalid-argument-type]
-
-    # Gearar o Data Frame e salvar no CSV
         if rows_data is None:
             print_and_log("A busca não retornou resultados")
-            self.driver.quit(); return success, None, None
-
-        df_search = pd.DataFrame(rows_data)
-        print_and_log(f"Localizaram-se {len(df_search)} linhas com dados.")
-        print_and_log(df_search)
-        csv_path_search = form_path/f"{year0 if year0 is not None else "None"}_{year1}_{want_name.lower()}_searchresults.csv"
-        df_search.to_csv(csv_path_search, index=False,quoting=csv.QUOTE_ALL,quotechar='"')
-        
-        #End Browser session
-        self.driver.quit()
-        print_and_log("Navegador fechado.")
-        success:bool= True
-        sleep(1)
-        return success, site_name, form_name
+            return success, None, None
+        saved=self.saving(rows_data,form_path,year0,year1,want_name)
+        if saved is False:
+            print_and_log("Problemas para salvar os arquivos")
+            return success, None, None
+    # Gearar o Data Frame e salvar no CSV
+        return success, site_name, str(form_path)
