@@ -1,38 +1,118 @@
 import re
+from collections.abc import Generator
 from pathlib import Path
 
 from rs_gov_scrapper.defaults import LOGDIR
 
 
-def delete(item:Path,count:int)->int:
+def _delete(item:Path,count:int)->int:
+    """
+    _delete
+    ---
+
+    ## Description:
+
+    Exclui os arquivos
+
+    ---
+
+    Args:
+
+    file:pathlib.Path
+
+    count:int
+
+    ---
+    ## Outputs
+
+    count:int
+
+    ---
+
+    ## Declaration
+    ```python
+    def _delete(item:Path,count:int)->int:
+    ```
+    """
     name, ext = str(item).split(".")
     if (ext =="txt" or ext== "csv") and re.search("log", name):
         item.unlink()
         count+=1
     return count
 
-def dir_process(file:Path,count:int)->int:
+def _dir_process(file:Path,count:int)->int:
+    """
+    # _dir_process
+    ---
+
+    ## Description:
+
+    Função responsável por "caminhar" pelos diretórios de modo recursivo
+
+    ---
+
+    Args:
+
+    file:pathlib.Path
+
+    count:int
+
+    ---
+    ## Outputs
+
+    count:int
+    
+    ---
+
+    ## Declaration
+    ```python
+    def _dir_process(item:Path,count:int)->int:
+    ```
+    """
     print(f"{file} é uma pasta!")
     print("Iterando pelos filhos")
     for child in file.iterdir():
         if child.is_dir():
-            count=dir_process(child,count)
-        count=delete(child,count)
+            count=_dir_process(child,count)
+        count=_delete(child,count)
     print(f"Filhos de {file} concluídos")
     file.rmdir()
     return count
 
 def clear_logs() -> None:
-    count:int=0
-    if LOGDIR.iterdir()
+    """
+    # clear_logs
+    ---
+
+    ## Description
+
+    Limpa os arquivos csv e txt de logs.
+    
+    ---
+
+    Args:
+
+    _:None
+
+    ---
+    
+    ## Outputs:
+
+    _:None
+    
+    ---
+    """
+    _count:int=0
     print("Inciando exclusão dos logs")
-    for file in LOGDIR.iterdir():
+    files: Generator[Path, None, None]=LOGDIR.iterdir()
+    for file in files:
         if file.is_dir():
-            count=dir_process(file,count)
+            _count=_dir_process(file,_count)
             continue
-        count=delete(file, count)
-
-    print(f"{count} arquivos de log excluídos de {LOGDIR}")
-
+        _count=_delete(file, _count)
+    if _count > 0:
+        print(f"{_count} arquivos de log excluídos de {LOGDIR}")
+    else:
+        print("Nenhum arquivo de log detectado para ser excluído")
 if __name__ == "__main__":
     clear_logs()

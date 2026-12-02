@@ -1,4 +1,4 @@
-# 🕸️ <Nome do Projeto>
+# 🕸️ RSGOVSCRAPPER
 
 Scripts em Python para coleta e extração de dados de um portal web legado (mal estruturado), com o objetivo de automatizar a obtenção de informações que seriam trabalhosas de coletar manualmente.
 
@@ -13,7 +13,7 @@ O portal alvo é **muito mal estruturado** (HTML inconsistente, sem API pública
 Atualmente o projeto conta com:
 
 - Uma função **`main()`** — ponto de entrada do script, responsável por orquestrar o fluxo de execução.
-- Uma função **extratora** — responsável por fazer a requisição, parsear o conteúdo e **salvar os dados coletados**.
+- Uma classe **extratora** — responsável por fazer a requisição, parsear o conteúdo e **salvar os dados coletados**.
 
 ---
 

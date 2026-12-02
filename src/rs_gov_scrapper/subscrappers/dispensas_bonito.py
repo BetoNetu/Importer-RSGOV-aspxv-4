@@ -94,8 +94,10 @@ def sel(driver:WebDriver,wait:WebDriverWait, url:str)->tuple[bool,list[str]|None
 
 def curl(url:str,out_dir:Path)->bool:
     curl_cmd="curl"
+    
     if sys.platform == 'win32' or sys.platform=='cygwin':
         curl_cmd="curl.exe" # 'curl' no Windows 
+    
     # Curl quase sempre vem instalado
     print_and_log(f"Baixando arquivo via curl (https://curl.se) de {url}")
     cmd: list[str] = [
@@ -115,14 +117,43 @@ def curl(url:str,out_dir:Path)->bool:
     return True
 
 def dispensas_bonito(mod:bool=False,driver:WebDriver|None=None,wait:WebDriverWait|None=None) -> tuple[bool,str|None,str|None]:
-    """**Lida com a importação do "Portal Bonito"**
+    """
+    dispensas_bonito
+    ---
+    
+    ## Description
+
+    Lida com a importação do "Portal Bonito"
     Vai até cada página e busca o PDF relativo a cada entrada ali localizada.
     
     ---
 
-    *Nota*: `mod` é um `bool` de teste que limita a função a uma página ao executar este arquivo em si,
+    Args:
+
+    mod:bool
+    Deafult=False
+
+    driver:WebDriver|None
+    Deafult=None
+    
+    wait:WebDriverWait|None
+    Deafult=None
+
+    **Nota**: 
+    `mod` é um `bool` de teste que limita a função a uma página ao executar este arquivo em si,
     não interfere no processamento. Além disso `driver` e `wait` são `None` por padrão pois são informados
     pela classe do Scrapper, tendo valores adicionados apenas quando `mod is True`
+
+    ---
+
+    ## Outputs:
+
+    Interaction Sucess:bool
+    "Portal de Dispensas e Ineligbilidades(Bonito)"|None
+    bonito_out:str|None
+
+    ---
+
     """
     pages=range(1,24+1)
     if mod is True or driver is None or wait is None:

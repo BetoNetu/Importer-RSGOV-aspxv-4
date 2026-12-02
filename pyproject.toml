@@ -1,6 +1,6 @@
 [project]
 name = "rs-gov-scrapper"
-version = "0.5"
+version = "0.7"
 description = "Add your description here"
 readme = "README.md"
 authors = [
