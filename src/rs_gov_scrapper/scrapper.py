@@ -422,7 +422,6 @@ class RSGovScrapper:
             writer = csv.writer(outfile, delimiter=';', quoting=csv.QUOTE_ALL,quotechar='"')
             
             for row in reader:
-                print(row)
                 match_a=RE_CSV_FILTER.match(row[1])
                 match_b=RE_CSV_FILTER.match(row[1])
 
