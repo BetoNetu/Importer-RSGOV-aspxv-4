@@ -19,6 +19,7 @@ Motivo: Não possuem dados dos órgãos necessários para minha pesquisa (SPGG/S
 - [Intenção de Recisão](https://portalfpe.sefaz.rs.gov.br/SefaConv/APL/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PORTALPUBLICACAOCONVENIO-Pesquisar_Out.aspx?chave=2)
 - [Manifestação de Interesse](https://portalfpe.sefaz.rs.gov.br/sefaconv/apl/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PortalMisConvenio-Pesquisar_Out.aspx)
 """
+
 import csv
 import re
 import sys
@@ -65,7 +66,7 @@ class RSGovScrapper:
     - [Intenção de Recisão](https://portalfpe.sefaz.rs.gov.br/SefaConv/APL/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PORTALPUBLICACAOCONVENIO-Pesquisar_Out.aspx?chave=2)
     - [Manifestação de Interesse](https://portalfpe.sefaz.rs.gov.br/sefaconv/apl/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PortalMisConvenio-Pesquisar_Out.aspx)
     """
-    # Inicialização da classe
+# Inicialização da classe
     def __init__(self, headless: bool = False)->None:
         """
         RSGovScrapper:
@@ -104,7 +105,8 @@ class RSGovScrapper:
         """
         Exceptions do Selenium
         """
-    # Critério necessário
+
+# Critério customizdo
     @staticmethod
     def orgao_populado(driver:WebDriver)->int|bool:
         """Aguarda o f_CodOrgao option ser atualizado"""
@@ -114,7 +116,7 @@ class RSGovScrapper:
         except sel_error.StaleElementReferenceException:
             return False  # se o DOM foi substituído, tenta de novo
     
-    # Esperas
+# Esperas
     def _waiter(self, EC_name:str,locator:tuple|WebElement) -> bool:
         """Lida com as opções de espera"""
         for i in range(3):
@@ -140,7 +142,7 @@ class RSGovScrapper:
                 sleep(0.2)
         return False
     
-    # Localizadores
+# Localizadores
     def _finder(self, locator:tuple[Any,Any]|WebElement, plural:bool=False) -> WebElement | list[WebElement]:
         """Lida com a localização de elementos. Busca e retorna o objeto.
         Implementa driver.find_element() e driver.find_elements() de modo chamável"""
@@ -221,6 +223,7 @@ class RSGovScrapper:
             print(e)
             return None
 
+# Formas de interação
     def _element_inetraction(
         self,
         elemento:WebElement|list[WebElement],
@@ -257,6 +260,7 @@ class RSGovScrapper:
                     raise
         return False
         
+# Pipeline dos elementos
     def element_pipeline(
         self,
         EC_name:str,
@@ -340,7 +344,8 @@ class RSGovScrapper:
         """Printa o portal selecionado"""
         print_and_log(f"Selecionado: Portal de {key}")
         print_and_log(f"Url: {data_url}")
-    
+
+# Campo de Órgão    
     def orgao_field_ugly_1(self, form_path:Path, year:None|int|str, want_name:str)->bool:    
         """
         Gera a lista de órgãos e seleciona o orgão pedido informado
@@ -380,6 +385,7 @@ class RSGovScrapper:
         success = True
         return success
 
+# Busca
     def click_buscar(self)->bool: 
         """Clicar buscar (Robusto para evitar probelemas)"""
         success=False
@@ -405,6 +411,7 @@ class RSGovScrapper:
         success = True
         return success
 
+# Limpeza do CSV
     @staticmethod
     def clean_csv(form_path:Path) -> Path:    
         """
@@ -469,7 +476,7 @@ class RSGovScrapper:
         sleep(1)
         return success, form_path
 
-    # Lógica de interação com o Portal de convênios e de parcerias
+# Lógica de interação com o Portal de convênios e de parcerias
     def exec_parc_conv(
         self,
         want_name:str,
@@ -532,13 +539,16 @@ class RSGovScrapper:
             print_and_log("Falha ao Clicar")
             return success
 
-    def portal_chamamento(self, year:int, url_key:str, data_url:str, want_name:str, form_path)->bool:
-        """Portal de Chamamento do RS"""
+# Portal de chamamento
+    def portal_chamamento(self, year:int, url_key:str, data_url:str)->bool:
+        """Portal de Chamamentos do RS"""
+        # Esse portal tem tão poucas entradas 
+        # que é melhor fazer por ano
+        
         success:bool=False
-        #f_ExPortalEditalConvenio
-
         RSGovScrapper.portal_selected(url_key, data_url)
 
+         #f_ExPortalEditalConvenio
         try:
             el=self.element_pipeline(
             "presence_of_all_elements_located",
@@ -553,12 +563,6 @@ class RSGovScrapper:
             if click_success is False:
                 print_and_log("Falha ao Clicar")
                 return success
-            
-            org_success=self.orgao_field_ugly_1(form_path, year, want_name)
-            
-            if org_success is False:
-                print_and_log("Falha ao Clicar")
-                return success
         
         except self.sel_errors_and_others as e:
             print_and_log(f"Error: {e}")
@@ -568,7 +572,7 @@ class RSGovScrapper:
         sleep(1)
         return success
     
-    # Seguir daqui
+# Inexigibilidade ASP.net
     def portal_inexigibilidae_feio(self, year, data_url, passing_num, url_key) -> bool:
         success=False
         
@@ -615,7 +619,7 @@ class RSGovScrapper:
         sleep(1)
         return success
         
-# Função Extratora do ASP.net (form .aspx)
+# Função Extratora do ASP.net (formulário .aspx)
     def scrapper(self, want_name:str, year:int, data_url:str) -> tuple[bool,str|None,str|None]:
         """
         Scrapper

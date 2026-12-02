@@ -59,35 +59,38 @@ Assinatura aproximada:
 
 ## 🛠️ Requisitos
 
-- Python 3.8+
-- Bibliotecas utilizadas:
-  - `requests`
-  - `beautifulsoup4`
-  - `lxml`
-  - <adicione outras conforme o caso>
+- Python 3.12
+- Módulos extra utilizados:
+    - `pandas`
+    - `selenium`
+    - `webdriver-manager`
 
 Instalação:
 
-    pip install -r requirements.txt
+```bash
+pip install -r requirements.txt
+```
 
 ---
 
 ## ▶️ Uso
+    
+```bash
+# Clone o repositório
+git clone <url-do-repo>
+cd <nome-do-projeto>
 
-    # Clone o repositório
-    git clone <url-do-repo>
-    cd <nome-do-projeto>
+# (Recomendado) Crie um ambiente virtual
+python -m venv venv
+source venv/bin/activate    # Linux/macOS
+venv\Scripts\activate       # Windows
 
-    # (Opcional) Crie um ambiente virtual
-    python -m venv venv
-    source venv/bin/activate    # Linux/macOS
-    venv\Scripts\activate       # Windows
+# Instale as dependências
+pip install -r requirements.txt
 
-    # Instale as dependências
-    pip install -r requirements.txt
-
-    # Execute
-    python <arquivo_principal>.py
+# Execute
+python <arquivo_principal>.py
+```
 
 Os dados extraídos serão salvos em `<pasta_de_saida>/<nome_do_arquivo>`.
 
@@ -95,12 +98,7 @@ Os dados extraídos serão salvos em `<pasta_de_saida>/<nome_do_arquivo>`.
 
 ## 🗺️ Roadmap (ideias futuras)
 
-- [ ] Adicionar logging estruturado
-- [ ] Suporte a múltiplas páginas / paginação
-- [ ] Retry automático em caso de falha de requisição
-- [ ] Exportação em múltiplos formatos (CSV, JSON, SQLite)
-- [ ] Testes unitários para a função extratora
-- [ ] CLI com argumentos (`argparse` / `click`)
+- [ ] Adicionar portais faltantes
 
 ---
 
