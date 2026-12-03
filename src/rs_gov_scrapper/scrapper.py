@@ -62,7 +62,7 @@ class RSGovScrapper:
         Objeto que ilustra a espera
         """
         self.sel_errors_and_others=sel_errors_and_others
-        """
+        """self.saving(rows_data,form_path,year,want_name)
         Exceptions do Selenium
         """
 
@@ -404,8 +404,8 @@ class RSGovScrapper:
         rows_data:list[dict[str,str|None]],
         form_path:Path,
         year:int|None,
-        want_name:str
-        url_key,
+        want_name:str,
+        url_key:str|None,
     ) -> tuple[bool, Path]:
         """Salva rows_data em um csv"""
         df_search = pd.DataFrame(rows_data)
@@ -732,7 +732,7 @@ class RSGovScrapper:
             return success, None, None
         
         # Salvar no CSV
-        saved, form_path=self.saving(rows_data,form_path,year,want_name)
+        saved, form_path=self.saving(rows_data,form_path,year,want_name,url_key)
         
         if saved is False:
             print_and_log("Problemas para salvar os arquivos")
