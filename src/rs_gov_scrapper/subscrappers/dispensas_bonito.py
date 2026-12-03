@@ -13,7 +13,6 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.firefox.webdriver import WebDriver
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import WebDriverWait
-from ty_extensions._internal import Unknown
 
 from rs_gov_scrapper.defaults import (
     LOGDIR,
@@ -155,12 +154,12 @@ def dispensas_bonito(mod:bool=False,driver:WebDriver|None=None,wait:WebDriverWai
     ---
 
     """
-    pages=range(1,24+1)
+    pages=range(1,24+1) #Hardcoded pois ele tem essas páginas e finaliza
     if mod is True or driver is None or wait is None:
         pages=[1]
         options = webdriver.FirefoxOptions()
         driver = webdriver.Firefox(options=options)
-        wait: WebDriverWait[Unknown] = WebDriverWait(driver, 30)
+        wait: WebDriverWait = WebDriverWait(driver, 30)
     for p in pages:
         url=f"https://www.convenioseparcerias.rs.gov.br/dispensas-e-inexigibilidades?palavraschave=&publicacaodatahoraini=&publicacaodatahorafim=&ordem=ANTIGAS&pagina={p}"
         sel_success, pdf_list= sel(driver,wait,url)
@@ -176,9 +175,10 @@ def dispensas_bonito(mod:bool=False,driver:WebDriver|None=None,wait:WebDriverWai
                     continue # Próximo
                 print_and_log(f"Baixou-se {pdf} em {bonito_out}")
         for idx in range(3):
-            print(f"\rAguardando:{3-(idx+1):3d}",end="",flush=True); sleep(1)
-            print()
-            print_and_log("Indo para a próxima página")
+            print(f"\rAguardando:{3-(idx+1):3d}",end="",flush=True); 
+            sleep(1)
+        print()
+        print_and_log(f"Indo para a próxima página {p+1}")
     return True, "Portal de Dispensas e Ineligbilidades(Bonito)", str(bonito_out)
 
 if __name__ == "__main__":

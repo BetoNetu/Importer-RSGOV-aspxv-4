@@ -1,25 +1,6 @@
 """
-RSGovScrapper:
----
-1. Vai ao site informado; 
-2. Procura por elementos específicos da na página html;
-3. Faz a busca a partir de critérios definidos (realizando as buscas em modo simples e duplo);
-4. Salva os dados em CSV (ou PDF no caso do portal que apenas possui isso).
----
-#### Portais Implementado
-- [Portal de Parcerias](https://portalfpe.sefaz.rs.gov.br/SefaConv/APL/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-ParceriaFirmada-PESQUISAR_OUT.aspx)
-- [Portal de Convênios](https://portalfpe.sefaz.rs.gov.br/SefaConv/APL/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-ConvenioFirmado-PESQUISAR_OUT.aspx)
-- [Dispenda de Eligibilidade Bonito <  2025](https://www.convenioseparcerias.rs.gov.br/dispensas-e-inexigibilidades)
-- [Portal de Chamamentos Públicos](https://portalfpe.sefaz.rs.gov.br/sefaconv/apl/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PortalEditalConvenio-PESQUISAR_OUT.aspx)
-- [Dispenda de Eligibilidade Feio   >= 2025](https://portalfpe.sefaz.rs.gov.br/SefaConv/APL/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PORTALPUBLICACAOCONVENIO-Pesquisar_Out.aspx?chave=1) 
-**TESTES PENDENDTES**
----
-#### Portais Não implementados:
-Motivo: Não possuem dados dos órgãos necessários para minha pesquisa (SPGG/SEDUC)
-- [Intenção de Recisão](https://portalfpe.sefaz.rs.gov.br/SefaConv/APL/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PORTALPUBLICACAOCONVENIO-Pesquisar_Out.aspx?chave=2)
-- [Manifestação de Interesse](https://portalfpe.sefaz.rs.gov.br/sefaconv/apl/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PortalMisConvenio-Pesquisar_Out.aspx)
+Arquivo da Classe
 """
-
 import csv
 import re
 import sys
@@ -44,28 +25,7 @@ csv.field_size_limit(new_limit=sys.maxsize)
 RE_CSV_FILTER=re.compile(r'Total:|Exercício Parceria')
 
 class RSGovScrapper:
-    """
-    RSGovScrapper:
-    ---
-    1. Vai ao site informado; 
-    2. Procura por elementos específicos da na página html;
-    3. Faz a busca a partir de critérios definidos (realizando as buscas em modo simples e duplo);
-    4. Salva os dados em CSV (ou PDF no caso do portal que apenas possui isso).
-    ---
-    #### Portais Implementado
-    - [Portal de Parcerias](https://portalfpe.sefaz.rs.gov.br/SefaConv/APL/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-ParceriaFirmada-PESQUISAR_OUT.aspx)
-    - [Portal de Convênios](https://portalfpe.sefaz.rs.gov.br/SefaConv/APL/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-ConvenioFirmado-PESQUISAR_OUT.aspx)
-    - [Dispenda de Eligibilidade Bonito <  2025](https://www.convenioseparcerias.rs.gov.br/dispensas-e-inexigibilidades)
-    - [Portal de Chamamentos Públicos](https://portalfpe.sefaz.rs.gov.br/sefaconv/apl/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PortalEditalConvenio-PESQUISAR_OUT.aspx)
-    - [Dispenda de Eligibilidade Feio   >= 2025](https://portalfpe.sefaz.rs.gov.br/SefaConv/APL/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PORTALPUBLICACAOCONVENIO-Pesquisar_Out.aspx?chave=1) 
-    **TESTES PENDENDTES**
-    ---
-    #### Portais Não implementados:
-    
-    Motivo: Não possuem dados dos órgãos necessários para minha pesquisa (SPGG/SEDUC)
-    - [Intenção de Recisão](https://portalfpe.sefaz.rs.gov.br/SefaConv/APL/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PORTALPUBLICACAOCONVENIO-Pesquisar_Out.aspx?chave=2)
-    - [Manifestação de Interesse](https://portalfpe.sefaz.rs.gov.br/sefaconv/apl/FPE-Transacao.aspx?/SefaConv/APL/ProgramasNet/FPE-PortalMisConvenio-Pesquisar_Out.aspx)
-    """
+    """Classe em si"""
 # Inicialização da classe
     def __init__(self, headless: bool = False)->None:
         """
@@ -242,12 +202,12 @@ class RSGovScrapper:
                         select_elemento=Select(elemento) # ty: ignore[invalid-argument-type]
                         select_elemento.select_by_index(select_value)  # ty: ignore[invalid-argument-type]
                     case "click":         # O list_elements nunca chegará em click, tenho que agarntir isso
-                        elemento.click()  # ty: ignore[unresolved-attribute] 
+                        elemento.click()  # ty: ignore[missing-union-attribute]
                     case "switch":
                         # Todos os portais tem frame zero, qualquer coisa só adicionar um parâmetro e mudar
                         self.driver.switch_to.frame(0)
                     case "input_text":
-                        elemento.click()  # ty: ignore[unresolved-attribute]
+                        elemento.click()  # ty: ignore[missing-union-attribute]
                         ActionChains(self.driver)\
                             .send_keys_to_element(elemento,select_value).perform()  # ty: ignore[invalid-argument-type]
                     case None:
@@ -357,7 +317,7 @@ class RSGovScrapper:
             (By.ID, "f_CodOrgao"),
             None
         )
-        Orgao_Options = Orgao_field.find_elements(By.TAG_NAME, "option")  # ty: ignore[unresolved-attribute]
+        Orgao_Options = Orgao_field.find_elements(By.TAG_NAME, "option")  # ty: ignore[missing-union-attribute]
         table_org = [{"Orgão": opcao.text.strip()} for opcao in Orgao_Options]
         df_orgao = pd.DataFrame(table_org)
         csv_path_orgao = form_path/f"{year}_OrgaoOptions.csv"
@@ -386,7 +346,7 @@ class RSGovScrapper:
         return success
 
 # Busca
-    def click_buscar(self)->bool: 
+    def click_buscar(self): 
         """Clicar buscar (Robusto para evitar probelemas)"""
         success=False
         try:
@@ -413,14 +373,16 @@ class RSGovScrapper:
 
 # Limpeza do CSV
     @staticmethod
-    def clean_csv(form_path:Path) -> Path:    
+    def clean_csv(csv_path:Path):    
         """
         Remove as linhas finais
         """
         print_and_log("Iniciando limpeza do CSV")
-        form_path_noext=str(form_path)[:-4]
-        clean=form_path_noext.join("_clean.csv")
-        _csv=form_path
+        form_path_noext=str(csv_path)[:-4]
+        clean=f"{form_path_noext}_clean.csv"
+        print(clean)
+        _csv=csv_path
+        print(_csv)
         print_and_log("Iniciando limpeza")
         with open(_csv,"r", newline='') as csvfile,\
             open (clean, "w",newline='') as outfile:
@@ -436,9 +398,6 @@ class RSGovScrapper:
                     continue
                 writer.writerow(row)
             
-            print_and_log("Arquivo limpo, removendo anterior")
-            return form_path
-            
 # Salvamento
     def saving(
         self,
@@ -446,15 +405,16 @@ class RSGovScrapper:
         form_path:Path,
         year:int|None,
         want_name:str
+        url_key,
     ) -> tuple[bool, Path]:
         """Salva rows_data em um csv"""
         df_search = pd.DataFrame(rows_data)
         print_and_log(f"Localizaram-se {len(df_search)} linhas com dados.")
         print_and_log(df_search)
         try:
-            csv_path_search = form_path/f"{year}_{year}_{want_name.lower()\
-                .replace(" ","_")}_searchresults.csv"
+            csv_path_search = form_path/f"{year}_{year}_{want_name.lower().replace(" ","_")}_searchresults.csv"
             print_and_log("Caminho para o CSV montado")
+            df_search.insert(loc=0,value=url_key,column="fonte",allow_duplicates=True)
             df_search.to_csv(
                 csv_path_search,
                 sep=";",
@@ -470,7 +430,7 @@ class RSGovScrapper:
             print_and_log("Erro ao Salvar, retornando mais cedo")
         
         # Limpeza do CSV
-        form_path= RSGovScrapper.clean_csv(form_path)
+        RSGovScrapper.clean_csv(csv_path_search)
         
         success:bool= True
         sleep(1)
@@ -538,7 +498,7 @@ class RSGovScrapper:
         if click_success is False:
             print_and_log("Falha ao Clicar")
             return success
-
+        
 # Portal de chamamento
     def portal_chamamento(self, year:int, url_key:str, data_url:str)->bool:
         """Portal de Chamamentos do RS"""
@@ -625,10 +585,11 @@ class RSGovScrapper:
         Scrapper
         ---
         
-        Desc:
+        ## Desc:
         
         Função Extratora que controla todas as subfunções e lógicas da classe `RSGovScrapper`.
         Controla o navegador, vai ao site, executa a busca e salva os dados em CSV
+        
         ---
 
         Args:
@@ -685,8 +646,8 @@ class RSGovScrapper:
         form_tries:int=3
         while form_tries > 0:
             try:
-                form_name:str|None = form.get_attribute("name")  # ty: ignore[unresolved-attribute]
-                form_name:str=form_name.replace("f_","").replace("frm","").lower()  # ty: ignore[unresolved-attribute]
+                form_name:str|None = form.get_attribute("name")  # ty: ignore[missing-union-attribute]
+                form_name:str=form_name.replace("f_","").replace("frm","").lower()  # ty: ignore[missing-union-attribute]
                 wait_form=self.wait.until(EC.element_to_be_clickable(form))  # ty: ignore[invalid-argument-type]
                 if wait_form is not False and form_name is not None:
                     break
@@ -712,9 +673,9 @@ class RSGovScrapper:
         
         print_and_log(f"Pasta criada para o formulário: {form_path}")
 
-        #=========================================================
-        # Lógica portais se divide a partir aqui
-        #=========================================================        
+    #=========================================================
+    # Lógica portais se divide a partir aqui
+    #=========================================================        
         print_and_log("Definindo lógica de extração a partir do portal")
         
         # Early return para o bonito de Dispensas e Licitações
@@ -744,7 +705,7 @@ class RSGovScrapper:
             case "Convênios":
                 interact_success=self.exec_parc_conv(want_name, year, data_url,form_path,url_key)
             case "Chamamentos":
-                interact_success=self.portal_chamamento(year,url_key,data_url,want_name,form_path)
+                interact_success=self.portal_chamamento(year,url_key,data_url)
             case "Dispensas-Feio":
                 interact_success=self.portal_inexigibilidae_feio(year,data_url,passing_num,url_key)
             case _:
@@ -772,8 +733,10 @@ class RSGovScrapper:
         
         # Salvar no CSV
         saved, form_path=self.saving(rows_data,form_path,year,want_name)
+        
         if saved is False:
             print_and_log("Problemas para salvar os arquivos")
             return success, None, None
- 
+
+        success=True
         return success, form_name, str(form_path)

@@ -170,11 +170,12 @@ def processing()->None:
     # Mandar fazer direto as urls
     for url in data_urls:
         # Faz esse check apenas uma vez por url
-        check=url.startswith('https://www.convenioseparcerias.rs.gov.br/dispensas-e-inexigibilidades/')
+        check=url.startswith('https://www.convenioseparcerias.rs.gov.br/dispensas-e-inexigibilidades')
         sair_dos_anos=False
         
         if check:
-            url='https://www.convenioseparcerias.rs.gov.br/dispensas-e-inexigibilidades/'
+            print("Sairei")
+            url='https://www.convenioseparcerias.rs.gov.br/dispensas-e-inexigibilidades'
             sair_dos_anos:bool=True
         
         for year in years:
@@ -204,17 +205,19 @@ def processing()->None:
             elif extraction_success is True:
                 print_and_log(f"{form_name} processado para o ano de {year}.")
                 print_and_log(f"Dados salvos em: {form_path}")
-           
+
+            # Esse if só ativa quando check ocorrer
+            if sair_dos_anos is True:
+                print_and_log("Indo para o próximo...")
+                break # Faz o bonito sair cedo do loop dos anos, pois ele 
+                      # passa aqui apenas uma vez
+
             if len(years) > 1 and year != ano_final:
                 for idx in range(5): # Python é 0 indexed
                     print(f"\rAguardando:{5-(idx+1):3d}",end="",flush=True); sleep(1)
                 print()
                 
-                # Esse if só ativa quando check ocorrer
-                if sair_dos_anos is True:
-                    break # Faz o bonito sair cedo do loop dos anos, pois ele 
-                          # passa aqui apenas uma vez
-                print_and_log("Indo para o próximo...")
+            print_and_log("Indo para o próximo...")
                 
 def main() -> None:
     """
